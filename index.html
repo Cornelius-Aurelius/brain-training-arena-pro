@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Omniscientrix Brain-Training Arena — By Cornelius Aurelius</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+/* -----------------------------------------------------------
+   GLOBAL — BLACK + NEON BLUE OMNISCIENTRIX AESTHETIC
+----------------------------------------------------------- */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;}
+body{
+    background:#000;
+    color:#d6ecff;
+    padding-bottom:120px;
+}
+header{
+    text-align:center;
+    padding:32px 20px;
+    font-size:28px;
+    font-weight:bold;
+    color:#4ab3ff;
+    text-shadow:0 0 18px #4ab3ff;
+}
+
+/* -----------------------------------------------------------
+   CONTAINER
+----------------------------------------------------------- */
+.container{
+    max-width:900px;
+    margin:30px auto;
+    background:#0a0f14;
+    padding:26px;
+    border-radius:20px;
+    box-shadow:0 0 28px #052034 inset, 0 0 20px #093c5d;
+}
+
+/* GAME SELECTOR ----------------------------------------------------------- */
+.game-btn{
+    padding:18px;
+    background:#071017;
+    border:2px solid #0e344c;
+    border-radius:14px;
+    margin-top:14px;
+    text-align:center;
+    cursor:pointer;
+    font-size:18px;
+    transition:0.25s;
+    box-shadow:0 0 16px #031523 inset;
+}
+.game-btn:hover{
+    background:#0d1e2d;
+    border-color:#4ab3ff;
+    box-shadow:0 0 20px #4ab3ff inset, 0 0 20px #4ab3ff;
+    transform:scale(1.03);
+}
+
+/* GAME SCREENS ----------------------------------------------------------- */
+.screen{
+    display:none;
+    margin-top:28px;
+    padding:24px;
+    background:#070c11;
+    border-radius:16px;
+    box-shadow:0 0 20px #082234 inset;
+}
+
+/* BUTTONS ----------------------------------------------------------- */
+button{
+    padding:14px 18px;
+    background:#4ab3ff;
+    border:none;
+    border-radius:12px;
+    color:#000;
+    font-size:17px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:20px;
+    transition:0.25s;
+}
+button:hover{
+    background:#78c9ff;
+    box-shadow:0 0 18px #78c9ff;
+}
+
+/* MEMORY GRID ----------------------------------------------------------- */
+.grid{
+    display:grid;
+    gap:10px;
+    margin-top:20px;
+}
+.grid div{
+    background:#0a1620;
+    border-radius:12px;
+    width:60px;
+    height:60px;
+    box-shadow:0 0 12px #04131d inset;
+    transition:0.25s;
+    cursor:pointer;
+}
+.grid div.active{
+    background:#4ab3ff;
+    box-shadow:0 0 20px #4ab3ff;
+}
+
+/* FOCUS TUNNEL ----------------------------------------------------------- */
+#tunnelCanvas{
+    width:100%;
+    height:220px;
+    background:#02060a;
+    border-radius:14px;
+    margin-top:20px;
+    box-shadow:0 0 20px #04131d inset;
+}
+
+/* LOGIC SPRINT ----------------------------------------------------------- */
+.puzzle-box{
+    margin-top:20px;
+    font-size:22px;
+    color:#4ab3ff;
+    text-shadow:0 0 10px #4ab3ff;
+}
+
+/* FOOTER ----------------------------------------------------------- */
+footer{
+    margin-top:40px;
+    text-align:center;
+    opacity:0.75;
+    color:#5caeff;
+    font-size:14px;
+}
+footer a{color:#4ab3ff;font-weight:bold;}
+</style>
+</head>
+
+
+<body>
+
+<header>Omniscientrix Brain-Training Arena (Ω∞ Neuro-Core)</header>
+
+<div class="container">
+
+    <p>Select a cognitive challenge:</p>
+
+    <div class="game-btn" onclick="openScreen('reaction')">⚡ Reaction Time Accelerator</div>
+    <div class="game-btn" onclick="openScreen('memory')">🧠 Memory Grid</div>
+    <div class="game-btn" onclick="openScreen('pattern')">🔷 Pattern Recognition</div>
+    <div class="game-btn" onclick="openScreen('tunnel')">🎯 Focus Tunnel</div>
+    <div class="game-btn" onclick="openScreen('logic')">🧩 Logic Sprint</div>
+
+
+
+
+    <!-- REACTION TIME --------------------------------------------------- -->
+    <div id="reaction" class="screen">
+        <h2 style="color:#4ab3ff;">⚡ Reaction Time Accelerator</h2>
+        <p>Wait for the screen to turn neon-blue, then tap instantly.</p>
+
+        <div id="reactBox" style="
+            width:100%;height:180px;margin-top:20px;
+            background:#071017;border-radius:16px;
+            box-shadow:0 0 16px #04131d inset;">
+        </div>
+
+        <p id="reactionResult" style="margin-top:20px;font-size:20px;"></p>
+        <button onclick="startReaction()">Start</button>
+    </div>
+
+
+
+    <!-- MEMORY GRID ---------------------------------------------------- -->
+    <div id="memory" class="screen">
+        <h2 style="color:#4ab3ff;">🧠 Memory Grid (Adaptive)</h2>
+        <p>Watch the pattern — then recreate it.</p>
+
+        <div id="memoryGrid" class="grid"></div>
+        <p id="memoryMessage" style="margin-top:20px;font-size:18px;"></p>
+        <button onclick="startMemory()">Start</button>
+    </div>
+
+
+
+    <!-- PATTERN RECOGNITION ------------------------------------------- -->
+    <div id="pattern" class="screen">
+        <h2 style="color:#4ab3ff;">🔷 Pattern Recognition Engine</h2>
+        <p>Identify the odd-one-out pattern.</p>
+
+        <div id="patternArea" style="margin-top:20px;"></div>
+        <p id="patternResult" style="margin-top:20px;font-size:18px;"></p>
+        <button onclick="startPattern()">Start</button>
+    </div>
+
+
+
+    <!-- FOCUS TUNNEL --------------------------------------------------- -->
+    <div id="tunnel" class="screen">
+        <h2 style="color:#4ab3ff;">🎯 Focus Tunnel</h2>
+        <p>Follow the neon ball without losing focus.</p>
+
+        <canvas id="tunnelCanvas"></canvas>
+        <p id="tunnelResult" style="margin-top:20px;font-size:18px;"></p>
+        <button onclick="startTunnel()">Start</button>
+    </div>
+
+
+
+    <!-- LOGIC SPRINT --------------------------------------------------- -->
+    <div id="logic" class="screen">
+        <h2 style="color:#4ab3ff;">🧩 Logic Sprint</h2>
+        <p>Solve rapid-fire micro-puzzles.</p>
+
+        <div id="logicPuzzle" class="puzzle-box"></div>
+        <input id="logicInput" placeholder="Your answer..." />
+        <p id="logicFeedback" style="margin-top:12px;"></p>
+        <button onclick="submitLogic()">Submit</button>
+        <button onclick="nextLogic()">Next Puzzle</button>
+    </div>
+
+</div>
+
+
+
+<footer>
+Created by <b>CORNELIUS AURELIUS</b><br>
+<a href="https://zenodo.org/records/17362534" target="_blank">The Peace License</a>
+</footer>
+
+
+
+<script>
+/* -----------------------------------------------------------
+   SCREEN NAVIGATION
+----------------------------------------------------------- */
+function openScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
+    document.getElementById(id).style.display='block';
+}
+
+
+
+
+/* -----------------------------------------------------------
+   REACTION TIME GAME
+----------------------------------------------------------- */
+let reactStart=0;
+
+function startReaction(){
+    const box=document.getElementById("reactBox");
+    document.getElementById("reactionResult").innerHTML="";
+
+    box.style.background="#071017";
+    box.innerHTML="";
+
+    let wait=Math.random()*2000+1000;
+
+    setTimeout(()=>{
+        reactStart=performance.now();
+        box.style.background="#4ab3ff";
+        box.innerHTML="<p style='text-align:center;padding-top:60px;font-size:24px;color:#000;'>TAP!</p>";
+
+        box.onclick=function(){
+            let rt=performance.now()-reactStart;
+            document.getElementById("reactionResult").innerHTML="Reaction: "+Math.round(rt)+" ms";
+            box.onclick=null;
+        }
+
+    },wait);
+}
+
+
+
+
+/* -----------------------------------------------------------
+   MEMORY GRID GAME
+----------------------------------------------------------- */
+let memorySize=3;
+let memoryPattern=[];
+let memoryClicks=0;
+
+function startMemory(){
+    memorySize = Math.min(6, memorySize + 1);
+    memoryPattern=[];
+    memoryClicks=0;
+
+    const grid=document.getElementById("memoryGrid");
+    grid.style.gridTemplateColumns=`repeat(${memorySize},60px)`;
+
+    grid.innerHTML="";
+
+    for(let i=0;i<memorySize*memorySize;i++){
+        let cell=document.createElement("div");
+        cell.onclick=function(){selectMemory(i,cell);}
+        grid.appendChild(cell);
+    }
+
+    // Generate pattern
+    for(let i=0;i<memorySize;i++){
+        let idx=Math.floor(Math.random()*memorySize*memorySize);
+        memoryPattern.push(idx);
+        grid.children[idx].classList.add("active");
+    }
+
+    setTimeout(()=>{
+        document.querySelectorAll(".grid div").forEach(c=>c.classList.remove("active"));
+    },1200);
+
+    document.getElementById("memoryMessage").innerHTML="Memorize the pattern...";
+}
+
+function selectMemory(i,cell){
+    cell.classList.add("active");
+    memoryClicks++;
+
+    if(memoryPattern.includes(i)){
+        if(memoryClicks===memoryPattern.length){
+            document.getElementById("memoryMessage").innerHTML="Perfect! Level up.";
+        }
+    } else {
+        document.getElementById("memoryMessage").innerHTML="Incorrect. Try again.";
+    }
+}
+
+
+
+
+/* -----------------------------------------------------------
+   PATTERN RECOGNITION
+----------------------------------------------------------- */
+function startPattern(){
+    const area=document.getElementById("patternArea");
+    area.innerHTML="";
+    document.getElementById("patternResult").innerHTML="";
+
+    let shapes=[];
+    for(let i=0;i<6;i++){
+        shapes.push(Math.random()>0.5?"◆":"◇");
+    }
+
+    let oddIndex=Math.floor(Math.random()*6);
+    shapes[oddIndex]=shapes[oddIndex]==="◆"?"◇":"◆";
+
+    shapes.forEach((shape,i)=>{
+        let btn=document.createElement("div");
+        btn.innerHTML=`<p style="font-size:40px;text-align:center;">${shape}</p>`;
+        btn.className="game-btn";
+        btn.onclick=function(){
+            if(i===oddIndex){
+                document.getElementById("patternResult").innerHTML="Correct!";
+            } else {
+                document.getElementById("patternResult").innerHTML="Wrong!";
+            }
+        }
+        area.appendChild(btn);
+    });
+}
+
+
+
+
+/* -----------------------------------------------------------
+   FOCUS TUNNEL (Canvas Animation)
+----------------------------------------------------------- */
+let tunnelRunning=false;
+function startTunnel(){
+    const canvas=document.getElementById("tunnelCanvas");
+    const ctx=canvas.getContext("2d");
+
+    tunnelRunning=true;
+    let x=0, speed=4;
+
+    function animate(){
+        if(!tunnelRunning) return;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
+        ctx.fillStyle="#4ab3ff";
+        ctx.shadowBlur=20;
+        ctx.shadowColor="#4ab3ff";
+        ctx.beginPath();
+        ctx.arc(x,canvas.height/2,12,0,Math.PI*2);
+        ctx.fill();
+
+        x+=speed;
+        if(x>canvas.width){
+            tunnelRunning=false;
+            document.getElementById("tunnelResult").innerHTML="Focus maintained!";
+        }
+        requestAnimationFrame(animate);
+    }
+    animate();
+}
+
+
+
+
+/* -----------------------------------------------------------
+   LOGIC SPRINT
+----------------------------------------------------------- */
+let currentPuzzle="";
+let currentAnswer="";
+
+function nextLogic(){
+    const puzzles=[
+        ["What is 7+5?","12"],
+        ["What is 9×3?","27"],
+        ["Sequence: 2,4,8,16,?", "32"],
+        ["Opposite of 'chaos'?","order"],
+        ["What comes after Q?","R"]
+    ];
+    let p=puzzles[Math.floor(Math.random()*puzzles.length)];
+    currentPuzzle=p[0];
+    currentAnswer=p[1];
+
+    document.getElementById("logicPuzzle").innerHTML=currentPuzzle;
+    document.getElementById("logicFeedback").innerHTML="";
+    document.getElementById("logicInput").value="";
+}
+
+function submitLogic(){
+    let v=document.getElementById("logicInput").value.trim().toLowerCase();
+    if(v===currentAnswer.toLowerCase()){
+        document.getElementById("logicFeedback").innerHTML="Correct!";
+    } else {
+        document.getElementById("logicFeedback").innerHTML="Try again.";
+    }
+}
+
+nextLogic();
+</script>
+
+</body>
+</html>
