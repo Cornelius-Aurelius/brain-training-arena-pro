@@ -131,6 +131,20 @@ footer{
     font-size:14px;
 }
 footer a{color:#4ab3ff;font-weight:bold;}
+
+/* Adaptive memory tiles stay inside the screen at every grid size. */
+.container{width:min(100%,900px);padding:clamp(10px,3vw,26px);min-width:0}
+.screen{min-width:0;padding:clamp(8px,3vw,24px)}
+#memoryGrid{width:100%;gap:clamp(3px,1.5vw,10px);margin-inline:auto}
+#memoryGrid div{width:100%;min-width:0;height:auto;aspect-ratio:1}
+#tunnelCanvas{display:block;max-width:100%}
+header,.screen h2,.screen p,footer{overflow-wrap:anywhere}
+@media(max-width:360px){
+ .container{padding:5px;margin:12px auto;border-radius:12px}
+ .screen{padding:5px;margin-top:16px;border-radius:10px}
+ #memoryGrid{gap:3px}
+ .game-btn{padding:14px 8px}
+}
 </style>
 </head>
 
@@ -284,7 +298,8 @@ function startMemory(){
     memoryClicks=0;
 
     const grid=document.getElementById("memoryGrid");
-    grid.style.gridTemplateColumns=`repeat(${memorySize},60px)`;
+    grid.style.gridTemplateColumns=`repeat(${memorySize},minmax(0,1fr))`;
+    grid.style.maxWidth=(memorySize*60+(memorySize-1)*10)+"px";
 
     grid.innerHTML="";
 
